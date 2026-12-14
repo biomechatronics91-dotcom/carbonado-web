@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carbonado · Medición, verificación y tokenización de créditos de carbono</title>
+<meta name="description" content="Carbonado instala medición en planta, prepara evidencia auditable y tokeniza créditos de carbono ya emitidos: 1 CARAT = 1 tonelada de CO₂.">
+<style>
+/* VOICE   consultora técnica seria: dice qué hace, para quién y qué recibes, sin jerga
+   IDEA    claridad primero: cada sección responde una pregunta del cliente
+   PICTURE fotografía industrial real a la hora dorada; maquetas de interfaz limpias
+   COLOUR  blanco cálido y tinta azul noche; azul petróleo como acento; hielo solo en zonas oscuras
+   TYPE    Montserrat 600/700 en títulos, Source Sans 3 en texto
+   LAYOUT  rejilla de 12 columnas, secciones alternadas claro/oscuro, mucho aire */
+@font-face{font-family:Montserrat;font-weight:500;src:url(fonts/mont-500.woff) format('woff');font-display:swap}
+@font-face{font-family:Montserrat;font-weight:600;src:url(fonts/mont-600.woff) format('woff');font-display:swap}
+@font-face{font-family:Montserrat;font-weight:700;src:url(fonts/mont-700.woff) format('woff');font-display:swap}
+@font-face{font-family:'Source Sans 3';font-weight:400;src:url(fonts/ss-400.woff) format('woff');font-display:swap}
+@font-face{font-family:'Source Sans 3';font-weight:600;src:url(fonts/ss-600.woff) format('woff');font-display:swap}
+:root{--bg:#f7f7f4;--card:#fff;--ink:#0d1726;--ink2:#1f2a3a;--mute:#556070;--dim:#7a8494;--line:#e4e6e1;--navy:#0b1422;--navy2:#111d2f;--acc:#0b6e8f;--acc2:#e3f2f6;--ice:#a8f0ff;--ok:#16803c;--okbg:#e8f5ec;--warm:#c8792f;
+ --h:Montserrat,'Segoe UI',system-ui,sans-serif;--b:'Source Sans 3','Segoe UI',system-ui,sans-serif;--ease:cubic-bezier(.2,.7,.1,1);--pad:clamp(20px,5vw,64px);--r:16px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 var(--b);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg,video{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+h1,h2,h3,h4{font-family:var(--h);margin:0;color:inherit;text-wrap:balance}
+h1{font-weight:700;font-size:clamp(36px,4.6vw,62px);line-height:1.08;letter-spacing:-.025em}
+h2{font-weight:700;font-size:clamp(28px,3.2vw,44px);line-height:1.12;letter-spacing:-.02em}
+h3{font-weight:600;font-size:20px;line-height:1.3;letter-spacing:-.01em}
+p{margin:0;text-wrap:pretty}
+.wrap{width:min(1200px,100%);margin:0 auto;padding:0 var(--pad)}
+.sec{padding:clamp(72px,9vw,120px) 0}
+.sec.white{background:#fff}
+.sec.dark{background:var(--navy);color:#e8edf3}
+.kick{font:600 13px var(--h);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.dark .kick{color:var(--ice)}
+.lead{font-size:clamp(18px,1.5vw,21px);color:var(--mute);max-width:62ch}
+.dark .lead{color:#aab4c2}
+.sh{max-width:760px;display:grid;gap:14px;margin-bottom:clamp(40px,5vw,60px)}
+.sh.c{margin-left:auto;margin-right:auto;text-align:center;justify-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:50px;padding:0 24px;border-radius:10px;font:600 15px var(--h);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .25s,border-color .25s,color .25s,transform .25s var(--ease)}
+.btn:hover{transform:translateY(-1px)}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.pri:hover{background:#095c78}
+.btn.ghost{border-color:#ffffff55;color:#fff;background:#ffffff10}
+.btn.ghost:hover{background:#ffffff22}
+.btn.line{border-color:var(--line);background:#fff;color:var(--ink)}
+.btn.line:hover{border-color:#c9ccc5}
+.note{font-size:14px;color:var(--dim)}
+.dark .note{color:#8592a4}
+/* aparición */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+/* navegación */
+.nav{position:fixed;inset:0 0 auto;z-index:50;color:#fff;transition:background .3s,color .3s,box-shadow .3s}
+.nav.solid{background:#ffffffee;color:var(--ink);box-shadow:0 1px 0 var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand svg{width:30px;height:30px}
+.brand span{font:600 20px var(--h);letter-spacing:-.02em}
+.nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0}
+.nav ul a{font:500 14.5px var(--h);text-decoration:none;opacity:.85}
+.nav ul a:hover{opacity:1}
+.nav .btn{height:42px;padding:0 18px;font-size:14px;white-space:nowrap}
+@media(max-width:520px){.nav .btn{height:38px;padding:0 12px;font-size:13px}.brand span{font-size:18px}}
+@media(max-width:980px){.nav ul{display:none}}
+
+/* portada */
+.hero{position:relative;min-height:min(100svh,920px);display:grid;align-items:center;color:#fff;overflow:hidden;padding:120px 0 150px}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%;transform:scale(1.06);animation:kb 18s ease-out forwards}
+@keyframes kb{to{transform:scale(1)}}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#08111df2 0%,#08111ddd 42%,#08111d66 70%,#08111d22 100%),linear-gradient(0deg,#08111dcc 0%,#08111d00 40%)}
+@media(max-width:900px){.hero::before{background:linear-gradient(0deg,#08111d 0%,#08111de6 55%,#08111daa 100%)}}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:48px;align-items:center}
+.hero h1{max-width:15ch}
+.hero .lead{color:#d3dbe5;margin-top:22px;max-width:52ch}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.hero .kick{color:var(--ice);margin-bottom:18px;display:block}
+.tok{justify-self:end;width:min(360px,100%);border-radius:18px;background:#0b1422d9;border:1px solid #ffffff26;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:22px;position:relative;overflow:hidden;color:#e8edf3}
+.tok::after{content:"";position:absolute;left:0;right:0;height:60px;top:-60px;background:linear-gradient(180deg,#a8f0ff00,#a8f0ff1f,#a8f0ff00);animation:scan 4.5s ease-in-out infinite}
+@keyframes scan{to{top:110%}}
+.tok .top{display:flex;align-items:center;gap:12px}
+.tok .top svg{width:40px;height:40px;color:#e6e9ee}
+.tok .top b{font:700 17px var(--h);display:block}
+.tok .top span{font-size:13px;color:#8fa0b4}
+.tok dl{margin:18px 0 0;display:grid;grid-template-columns:auto 1fr;gap:9px 16px;font-size:14.5px}
+.tok dt{color:#8fa0b4}
+.tok dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.tok .st{margin-top:16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff1a;padding-top:14px;font-size:13px;color:#8fa0b4}
+.tok .st b{color:#7ee2a0;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.tok .st b::before{content:"";width:7px;height:7px;border-radius:50%;background:#7ee2a0;box-shadow:0 0 0 0 #7ee2a088;animation:pl 2s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 7px #7ee2a000}100%{box-shadow:0 0 0 0 #7ee2a000}}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.tok{justify-self:start}}
+.facts{position:relative;margin-top:-82px;z-index:3}
+.facts .wrap>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 20px 50px -24px #0d172640}
+.facts .f{padding:24px 26px;display:grid;gap:4px}
+.facts .f+.f{border-left:1px solid var(--line)}
+.facts b{font:700 22px var(--h);letter-spacing:-.02em;color:var(--ink)}
+.facts span{font-size:15px;color:var(--mute);line-height:1.4}
+@media(max-width:860px){.facts .wrap>div{grid-template-columns:repeat(2,minmax(0,1fr))}.facts .f:nth-child(3){border-left:0}.facts .f:nth-child(n+3){border-top:1px solid var(--line)}}
+
+/* servicios */
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .35s var(--ease),box-shadow .35s}
+.card:hover{transform:translateY(-4px);box-shadow:0 24px 48px -28px #0d172655}
+.card .ph{aspect-ratio:16/10;background:#eef1ee;overflow:hidden;position:relative}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .bd{padding:26px;display:grid;gap:12px;flex:1;align-content:start}
+.card .tag{display:inline-flex;align-items:center;gap:8px;font:600 12.5px var(--h);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.card .tag i{font-style:normal;width:24px;height:24px;border-radius:7px;background:var(--acc2);display:grid;place-items:center;font-size:12px}
+.card p{color:var(--mute);font-size:16.5px}
+.card ul{list-style:none;padding:14px 0 0;margin:4px 0 0;border-top:1px solid var(--line);display:grid;gap:8px;font-size:15.5px}
+.card li{display:flex;gap:10px;align-items:flex-start}
+.card li::before{content:"✓";color:var(--ok);font-weight:600;flex:none}
+.dash{position:absolute;inset:0;padding:18px;display:grid;grid-template-rows:auto 1fr;gap:12px;background:linear-gradient(160deg,#f3f6f8,#e7eef2)}
+.dash .hd{display:flex;justify-content:space-between;font:600 12px var(--h);color:var(--ink2)}
+.dash .hd span{color:var(--ok)}
+.dash .bars{display:flex;align-items:flex-end;gap:5px;padding:12px;background:#fff;border-radius:10px;border:1px solid #dfe5e8}
+.dash .bars i{flex:1;background:#0b6e8f;border-radius:3px 3px 0 0;opacity:.85;transform-origin:bottom;transform:scaleY(.05);transition:transform 1s var(--ease)}
+.dash .bars i.gap{background:#e2a35a}
+.rv.in .dash .bars i{transform:scaleY(1)}
+@media(max-width:900px){.svc{grid-template-columns:minmax(0,1fr)}}
+
+.mine{background:radial-gradient(80% 90% at 50% 40%,#12263a,#08111d)!important}
+.mine canvas{position:absolute;inset:0;width:100%;height:100%}
+.mine .mh{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;font:600 11px var(--h);letter-spacing:.08em;text-transform:uppercase;color:#8fa0b4}
+.mine .mh b{color:#7ee2a0;font-weight:600}
+.mine .mf{position:absolute;left:14px;right:14px;bottom:10px;display:flex;justify-content:space-between;font:500 11.5px ui-monospace,Menlo,monospace;color:#a8f0ff}
+.mine .mf span:first-child{color:#e8edf3}
+.vlt{background:radial-gradient(80% 90% at 50% 30%,#12263a,#08111d)!important;color:#e8edf3}
+.vlt .mh{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;font:600 11px var(--h);letter-spacing:.08em;text-transform:uppercase;color:#8fa0b4}
+.vlt .mh b{color:#7ee2a0;font-weight:600}
+.vlt .vp{position:absolute;left:14px;top:32px;display:flex;align-items:baseline;gap:8px}
+.vlt .vp b{font:700 24px var(--h);font-variant-numeric:tabular-nums}
+.vlt .vp em{font-style:normal;font:600 12px var(--h);color:#7ee2a0}
+.vlt .vs{position:absolute;left:0;right:0;top:62px;width:100%;height:32%}
+.vlt .vf{position:absolute;left:12px;right:12px;bottom:10px;display:grid;gap:5px}
+.vlt .vf div{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:8px;background:#ffffff0d;border:1px solid #ffffff14;font:500 11.5px var(--b);animation:vin .6s var(--ease)}
+.vlt .vf i{width:16px;height:16px;flex:none;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);background:linear-gradient(135deg,#7fe7ff,#e6f6fb 55%,#ffc9a8)}
+.vlt .vf code{font:500 11px ui-monospace,Menlo,monospace;color:#8fa0b4}
+.vlt .vf b{margin-left:auto;font-weight:600;color:#7ee2a0}
+.vlt .vf .r b{color:#a8f0ff}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}}
+/* proceso */
+.proc{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.proc .rail{position:absolute;left:10%;right:10%;top:31px;height:2px;background:var(--line)}
+.proc .rail i{position:absolute;inset:0;background:var(--acc);transform-origin:left;transform:scaleX(0);transition:transform 2.4s var(--ease)}
+.proc.in .rail i{transform:scaleX(1)}
+.stp{position:relative;display:grid;justify-items:center;text-align:center;gap:10px}
+.stp .ic{width:64px;height:64px;border-radius:50%;background:#fff;border:2px solid var(--line);display:grid;place-items:center;color:var(--mute);transition:all .5s var(--ease);position:relative;z-index:1}
+.stp .ic svg{width:26px;height:26px}
+.proc.in .stp .ic{border-color:var(--acc);color:var(--acc);background:var(--acc2)}
+.proc.in .stp:nth-child(2) .ic{transition-delay:.1s}.proc.in .stp:nth-child(3) .ic{transition-delay:.6s}.proc.in .stp:nth-child(4) .ic{transition-delay:1.1s}.proc.in .stp:nth-child(5) .ic{transition-delay:1.6s}.proc.in .stp:nth-child(6) .ic{transition-delay:2.1s}
+.stp .n{font:700 12px var(--h);letter-spacing:.12em;color:var(--dim)}
+.stp h3{font-size:18px}
+.stp p{font-size:15px;color:var(--mute);max-width:24ch}
+.stp .who{font:600 12px var(--h);padding:4px 10px;border-radius:999px;background:#eef0ec;color:var(--ink2)}
+.stp .who.us{background:var(--acc2);color:var(--acc)}
+.gate{margin-top:40px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:#fff7ee;border:1px solid #f1dcc3;border-radius:12px;padding:18px 22px;font-size:16px;color:#6b4a22}
+.gate b{font-family:var(--h);color:#8a5317}
+@media(max-width:900px){.proc{grid-template-columns:minmax(0,1fr);gap:28px}.proc .rail{left:31px;right:auto;top:10px;bottom:10px;width:2px;height:auto}.proc .rail i{transform:scaleY(0);transform-origin:top}.proc.in .rail i{transform:scaleY(1)}.stp{grid-template-columns:64px minmax(0,1fr);justify-items:start;text-align:left;column-gap:18px}.stp .ic{grid-row:span 4}.stp p{max-width:none}}
+
+/* para quién */
+.aud{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.aud .card .ph{aspect-ratio:16/8}
+.aud h3{font-size:24px}
+.aud .btn{justify-self:start;margin-top:8px}
+@media(max-width:860px){.aud{grid-template-columns:minmax(0,1fr)}}
+
+/* producto */
+.prod{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.prod .img{border-radius:var(--r);overflow:hidden;background:#11161d}
+.prod .img img{width:100%;aspect-ratio:4/4.4;object-fit:cover}
+.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:28px;border-top:1px solid var(--line)}
+.specs div{padding:16px 0;border-bottom:1px solid var(--line)}
+.specs div:nth-child(odd){padding-right:16px}
+.specs b{display:block;font:600 15px var(--h)}
+.specs span{font-size:15px;color:var(--mute)}
+.cfg{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.cfg span{font:600 13px var(--h);border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:#fff}
+@media(max-width:860px){.prod{grid-template-columns:minmax(0,1fr)}}
+
+/* token */
+.tokg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.anat{background:var(--navy2);border:1px solid #ffffff1a;border-radius:20px;padding:28px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:24px;align-items:center}
+.anat img{width:120px;height:120px;object-fit:cover;border-radius:50%;animation:fl 6s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-8px)}}
+.anat dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:15.5px}
+.anat dt{color:#8592a4}
+.anat dd{margin:0;color:#e8edf3;font-variant-numeric:tabular-nums}
+.anat dd.ok{color:#7ee2a0}
+.cls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:28px}
+.cls div{border:1px solid #ffffff1f;border-radius:12px;padding:14px 16px}
+.cls b{font:700 14px var(--h);color:var(--ice);display:block}
+.cls span{font-size:15px;color:#aab4c2}
+@media(max-width:860px){.tokg{grid-template-columns:minmax(0,1fr)}.anat{grid-template-columns:minmax(0,1fr)}}
+
+/* simulador */
+.sim{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:0;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -40px #0d172655}
+.sim form{padding:32px;display:grid;gap:22px;align-content:start;border-right:1px solid var(--line);background:#fbfbf9}
+.sim label{display:block;font:600 14px var(--h);margin-bottom:8px}
+.sim select{width:100%;font:400 16px var(--b);padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.sim input[type=range]{width:100%;accent-color:var(--acc)}
+.sim .val{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.sim .val b{font:700 20px var(--h);color:var(--ink)}
+.sim .out{padding:32px;display:grid;gap:0;align-content:start}
+.sim .row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);opacity:.35;transition:opacity .4s}
+.sim .row.on{opacity:1}
+.sim .row .ck{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:#fff;transition:all .35s}
+.sim .row.on .ck{background:var(--ok);border-color:var(--ok)}
+.sim .row.run .ck{border-color:var(--acc);border-top-color:transparent;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.sim .row b{font:600 16px var(--h);display:block}
+.sim .row small{color:var(--mute);font-size:14.5px}
+.sim .row .v{font:700 18px var(--h);font-variant-numeric:tabular-nums;text-align:right}
+.sim .res{margin-top:20px;border-radius:12px;background:var(--acc2);padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;opacity:0;transform:translateY(8px);transition:all .5s var(--ease)}
+.sim .res.on{opacity:1;transform:none}
+.sim .res b{font:700 28px var(--h);color:var(--acc)}
+@media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}.sim form{border-right:0;border-bottom:1px solid var(--line)}}
+
+/* video */
+.vid{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:#000;border:1px solid #ffffff1a}
+.vid video{width:100%;height:100%;object-fit:cover}
+.vid button{position:absolute;inset:0;border:0;background:#0b142255;display:grid;place-items:center;cursor:pointer;transition:opacity .4s}
+.vid button span{width:84px;height:84px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;box-shadow:0 10px 40px #0008;transition:transform .3s var(--ease)}
+.vid button:hover span{transform:scale(1.07)}
+.vid button svg{width:26px;height:26px;margin-left:4px}
+.vid.play button{opacity:0;pointer-events:none}
+
+/* cumplimiento */
+.comp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.comp div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+.comp .k{font:700 12px var(--h);letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.comp h3{margin:10px 0 6px;font-size:18px}
+.comp p{font-size:15.5px;color:var(--mute)}
+@media(max-width:860px){.comp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.comp{grid-template-columns:minmax(0,1fr)}}
+
+/* preguntas */
+.faq{max-width:860px;margin:0 auto;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:22px 44px 22px 0;font:600 18px var(--h);position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:18px;font:400 26px var(--h);color:var(--acc);transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 22px;color:var(--mute);max-width:70ch}
+
+/* contacto */
+.cta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:start}
+.cta form{background:#fff;color:var(--ink);border-radius:20px;padding:30px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cta form .full{grid-column:1/-1}
+.cta label{display:block;font:600 13.5px var(--h);margin-bottom:6px}
+.cta input,.cta select{width:100%;font:400 16px var(--b);padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fbfbf9;color:var(--ink)}
+.cta output{font-size:15px;color:var(--ok)}
+.cta ul{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:14px}
+.cta li{display:flex;gap:12px;color:#c9d2de}
+.cta li::before{content:"✓";color:var(--ice);font-weight:600}
+@media(max-width:860px){.cta{grid-template-columns:minmax(0,1fr)}}
+
+
+/* bandas de sector */
+.band{position:relative;height:min(78vh,760px);min-height:460px;overflow:hidden;color:#fff;display:flex;align-items:flex-end}
+.band img{position:absolute;inset:-8% 0;width:100%;height:116%;object-fit:cover;will-change:transform}
+.band::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#08111de0 0%,#08111d99 34%,#08111d00 62%),linear-gradient(0deg,#08111dd0 0%,#08111d00 45%)}
+.band .wrap{position:relative;z-index:2;padding-bottom:clamp(40px,6vw,72px);width:min(1200px,100%)}
+.band .kick{color:var(--ice)}
+.band h2{max-width:16ch;margin-top:12px}
+.band p{color:#d3dbe5;max-width:46ch;margin-top:12px;font-size:18px}
+.band .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.band .chips span{font:600 13px var(--h);padding:7px 12px;border-radius:999px;background:#ffffff1a;border:1px solid #ffffff33;backdrop-filter:blur(6px)}
+.band .idx{position:absolute;right:var(--pad);top:28px;z-index:2;font:600 13px var(--h);letter-spacing:.14em;color:#ffffffaa}
+@media(max-width:760px){.band::before{background:linear-gradient(0deg,#08111df0 0%,#08111daa 55%,#08111d33 100%)}}
+.sectors{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.sectors span{font:600 13px var(--h);border-radius:999px;padding:7px 13px;background:var(--acc2);color:var(--acc)}
+
+/* animación del proceso */
+.anim{margin-top:56px;border-radius:20px;background:var(--navy);color:#e8edf3;overflow:hidden;border:1px solid #0b1422}
+.anim .hd{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 24px;border-bottom:1px solid #ffffff14;flex-wrap:wrap}
+.anim .hd b{font:600 16px var(--h)}
+.anim .hd button{font:600 13px var(--h);color:#e8edf3;background:#ffffff12;border:1px solid #ffffff26;border-radius:8px;padding:8px 14px;cursor:pointer}
+.stagebox{position:relative;width:100%;aspect-ratio:1250/430;overflow:hidden}
+.stage .inner{position:absolute;left:150px;top:0;width:1100px;height:430px}
+.srcs{position:absolute;left:14px;top:44px;width:128px;display:grid;gap:10px}
+.src{all:unset;box-sizing:border-box;cursor:pointer;height:74px;border-radius:12px;border:1px solid #ffffff1f;background:#0f1a29;display:grid;grid-template-columns:38px 1fr;align-items:center;gap:8px;padding:0 10px;opacity:.42;transition:opacity .4s,border-color .4s,background .4s}
+.src.on{opacity:1;border-color:#a8f0ff;background:#12283a;box-shadow:0 0 0 4px #a8f0ff1a}
+.src svg{width:36px;height:36px;color:#a8f0ff}
+.src b{font:600 15px var(--h);color:#e8edf3;line-height:1.1}
+.src span{display:block;font:500 11px var(--h);color:#8fa0b4;margin-top:2px}
+.flow{position:absolute;left:0;top:0;width:1250px;height:430px;pointer-events:none}
+.flow path{fill:none;stroke:#a8f0ff;stroke-width:2;stroke-dasharray:3 9;opacity:0;transition:opacity .4s}
+.flow path.on{opacity:.9;animation:fl2 .8s linear infinite}
+@keyframes fl2{to{stroke-dashoffset:-12}}
+.stage{position:absolute;left:0;top:0;width:1100px;height:430px;transform-origin:0 0;font-family:var(--b)}
+.stage .lab{position:absolute;top:14px;font:600 11px var(--h);letter-spacing:.14em;text-transform:uppercase;color:#7f8ea3;text-align:center;width:180px}
+.dev{position:absolute;left:46px;top:96px;width:150px;height:200px;border-radius:12px;background:linear-gradient(160deg,#c9ced4,#8e959d 55%,#b8bec5);box-shadow:inset 0 0 0 2px #e6e9ee66,0 18px 40px #0008}
+.dev::before{content:"";position:absolute;left:-10px;right:-10px;top:-16px;height:18px;border-radius:6px 6px 2px 2px;background:linear-gradient(#d8dde2,#9aa1a9)}
+.dev .scr{position:absolute;left:22px;right:22px;top:24px;height:62px;border-radius:6px;background:#06202a;border:3px solid #1b232c;color:#a8f0ff;font:600 15px var(--h);display:grid;place-items:center;text-align:center;line-height:1.15}
+.dev .scr small{display:block;font:500 9px var(--h);color:#6fb7c7;letter-spacing:.08em}
+.dev .plate{position:absolute;left:20px;right:20px;top:104px;height:24px;border-radius:5px;background:#0d1726;color:#eef2f6;font:600 11px var(--h);display:flex;align-items:center;justify-content:center;gap:5px}
+.dev .plate svg{width:13px;height:13px}
+.dev .led{position:absolute;right:18px;bottom:20px;width:9px;height:9px;border-radius:50%;background:#7ee2a0;box-shadow:0 0 10px #7ee2a0}
+.dev .pole{position:absolute;left:66px;top:200px;width:18px;height:120px;background:linear-gradient(90deg,#8e959d,#c9ced4,#8e959d)}
+.agate{position:absolute;left:268px;top:60px;width:2px;height:330px;background:repeating-linear-gradient(#a8f0ff 0 6px,transparent 6px 12px);opacity:.6}
+.agate i{position:absolute;left:-17px;top:136px;width:36px;height:36px;border-radius:10px;background:#0b6e8f;display:grid;place-items:center;box-shadow:0 0 0 6px #0b6e8f33}
+.agate i svg{width:18px;height:18px;color:#fff}
+.pk{position:absolute;left:0;top:0;padding:6px 9px;border-radius:7px;font:600 11.5px var(--h);white-space:nowrap;background:#e8edf3;color:#0d1726;box-shadow:0 6px 14px #0006;display:flex;gap:6px;align-items:center;opacity:0}
+.pk.enc{background:#0f2733;color:#a8f0ff;border:1px solid #a8f0ff66;font-family:ui-monospace,Menlo,monospace;font-weight:500}
+.pk svg{width:11px;height:11px}
+.blk{position:absolute;left:350px;width:200px;height:44px;border-radius:9px;border:1px dashed #ffffff2e;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:500 11.5px ui-monospace,Menlo,monospace;color:#a8f0ff;transition:background .4s,border-color .4s}
+.blk.full{background:#0f2733;border:1px solid #a8f0ff55}
+.blk .ok{font:600 12px var(--h);color:#7ee2a0;opacity:0;transition:opacity .3s}
+.blk.chk .ok{opacity:1}
+.lnk{position:absolute;left:446px;width:2px;height:12px;background:#a8f0ff;transform-origin:top;transform:scaleY(0);transition:transform .3s}
+.lnk.on{transform:scaleY(1)}
+.reg{position:absolute;left:610px;top:110px;width:170px;height:200px;border-radius:12px;background:#f7f7f4;color:#0d1726;padding:16px;box-shadow:0 18px 40px #0008;opacity:.25;transition:opacity .5s}
+.reg.on{opacity:1}
+.reg b{font:700 13px var(--h);display:block}
+.reg .ln{height:6px;border-radius:3px;background:#dfe3dc;margin-top:9px}
+.reg .ver{margin-top:14px;font:600 11.5px var(--h);color:#16803c;opacity:0;transition:opacity .4s}
+.reg .stamp{position:absolute;left:14px;right:14px;bottom:16px;border:2px solid #0b6e8f;border-radius:8px;padding:6px 8px;color:#0b6e8f;font:700 10.5px var(--h);letter-spacing:.04em;transform:scale(1.6) rotate(-6deg);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.reg .stamp.on{transform:scale(1) rotate(-6deg);opacity:1}
+.reg .stamp span{display:block;font:500 10px ui-monospace,Menlo,monospace;color:#0d1726;margin-top:2px;letter-spacing:0}
+.coin{position:absolute;left:0;top:0;width:86px;height:86px;opacity:0}
+.coin{filter:drop-shadow(0 0 16px #a8f0ff99)}
+.coin .c{width:100%;height:100%;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);background:linear-gradient(135deg,#7fe7ff,#e6f6fb 50%,#ffc9a8);display:grid;place-items:center;color:#0d1726;font:700 12px var(--h);text-align:center;line-height:1.1}
+.coin .c span{display:block;font:600 9px var(--h)}
+.mkt{position:absolute;left:860px;top:70px;width:210px;height:300px;border-radius:12px;background:#111d2f;border:1px solid #ffffff1f;padding:14px;font-size:12px}
+.mkt .t{font:600 12px var(--h);display:flex;justify-content:space-between;color:#e8edf3}
+.mkt .t em{font-style:normal;color:#7ee2a0}
+.mkt .ob{margin-top:10px;display:grid;gap:4px;font:500 11px ui-monospace,Menlo,monospace}
+.mkt .ob div{display:flex;justify-content:space-between;padding:4px 6px;border-radius:4px}
+.mkt .ob .a{background:#ff8a8a14;color:#ffb3b3}.mkt .ob .b{background:#7ee2a014;color:#9ff0bb}
+.mkt .ord{margin-top:12px;border-radius:8px;border:1px solid #a8f0ff55;padding:9px;opacity:0;transition:opacity .4s;color:#e8edf3}
+.mkt .ord b{font:600 11.5px var(--h);display:block}
+.mkt .ord span{font:500 10.5px ui-monospace,Menlo,monospace;color:#8fa0b4}
+.mkt .ord.sold{border-color:#7ee2a0;background:#7ee2a014}
+.mkt .wl{position:absolute;left:14px;right:14px;bottom:14px;border-top:1px solid #ffffff1a;padding-top:10px;display:flex;justify-content:space-between;align-items:center;font:600 11px var(--h);color:#8fa0b4}
+.mkt .wl b{color:#e8edf3;font-variant-numeric:tabular-nums}
+.anim .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #ffffff14}
+.anim .steps button{all:unset;cursor:pointer;padding:16px 18px;border-left:1px solid #ffffff14;display:grid;gap:4px;position:relative;opacity:.45;transition:opacity .3s}
+.anim .steps button:first-child{border-left:0}
+.anim .steps button.on{opacity:1}
+.anim .steps button::after{content:"";position:absolute;left:0;top:-1px;height:2px;width:var(--p,0%);background:var(--ice)}
+.anim .steps b{font:600 14px var(--h)}
+.anim .steps span{font-size:13.5px;color:#aab4c2;line-height:1.35}
+@media(max-width:860px){.anim .steps{grid-template-columns:minmax(0,1fr)}.anim .steps button{border-left:0;border-top:1px solid #ffffff14;display:none}.anim .steps button.on{display:grid}}
+
+/* plataforma de trading */
+.trade{border-radius:20px;background:#0a1320;border:1px solid #ffffff1a;overflow:hidden;color:#e8edf3;box-shadow:0 40px 80px -40px #000}
+.trade .tb{display:flex;align-items:center;gap:18px;padding:14px 20px;border-bottom:1px solid #ffffff14;flex-wrap:wrap}
+.trade .tb .brand svg{width:24px;height:24px}
+.trade .tb .brand span{font-size:16px}
+.trade .mk{display:flex;gap:4px;margin-left:8px}
+.trade .mk button{font:600 12.5px var(--h);color:#8fa0b4;background:none;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
+.trade .mk button.on{background:#ffffff14;color:#fff}
+.trade .wbtn{margin-left:auto;font:600 13.5px var(--h);border-radius:10px;padding:10px 16px;border:0;background:var(--acc);color:#fff;cursor:pointer;display:flex;align-items:center;gap:8px}
+.trade .wbtn.on{background:#ffffff12;border:1px solid #ffffff2a}
+.trade .wbtn i{width:8px;height:8px;border-radius:50%;background:#7ee2a0;display:none}
+.trade .wbtn.on i{display:block}
+.trade .body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr) minmax(0,.9fr)}
+.trade .body>div{padding:20px;border-left:1px solid #ffffff14}
+.trade .body>div:first-child{border-left:0}
+.trade .px{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.trade .px b{font:700 30px var(--h);font-variant-numeric:tabular-nums}
+.trade .px em{font-style:normal;font:600 14px var(--h);color:#7ee2a0}
+.trade .st{display:flex;gap:24px;margin-top:8px;font-size:13px;color:#8fa0b4;flex-wrap:wrap}
+.trade .st b{color:#e8edf3;font-weight:600}
+.trade svg.ch{width:100%;height:220px;margin-top:14px}
+.trade h4{font:600 12px var(--h);letter-spacing:.1em;text-transform:uppercase;color:#8fa0b4;margin:0 0 10px}
+.trade .ob div{display:flex;justify-content:space-between;font:500 13px ui-monospace,Menlo,monospace;padding:4px 8px;position:relative;font-variant-numeric:tabular-nums}
+.trade .ob div i{position:absolute;right:0;top:0;bottom:0;z-index:0;opacity:.16}
+.trade .ob div span{position:relative;z-index:1}
+.trade .ob .a{color:#ff9a9a}.trade .ob .a i{background:#ff8a8a}
+.trade .ob .b{color:#8fe9b0}.trade .ob .b i{background:#7ee2a0}
+.trade .ob .mid{justify-content:center;font:700 15px var(--h);color:#fff;padding:8px}
+.trade .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#ffffff0d;border-radius:10px;padding:4px}
+.trade .tabs button{font:600 13px var(--h);border:0;border-radius:7px;padding:9px;background:none;color:#8fa0b4;cursor:pointer}
+.trade .tabs button.on{background:#fff;color:#0d1726}
+.trade label{display:block;font:600 12px var(--h);color:#8fa0b4;margin:16px 0 6px}
+.trade input{width:100%;font:600 18px var(--h);color:#fff;background:#ffffff0d;border:1px solid #ffffff22;border-radius:10px;padding:11px 12px}
+.trade .tot{display:flex;justify-content:space-between;font-size:14px;color:#8fa0b4;margin-top:12px}
+.trade .tot b{color:#fff}
+.trade .go{width:100%;margin-top:16px;font:600 15px var(--h);border:0;border-radius:10px;padding:14px;background:#16803c;color:#fff;cursor:pointer}
+.trade .go.sell{background:#b4443c}.trade .go.ret{background:var(--acc)}
+.trade .bal{margin-top:16px;border-top:1px solid #ffffff14;padding-top:12px;display:grid;gap:6px;font-size:13.5px}
+.trade .bal div{display:flex;justify-content:space-between;color:#8fa0b4}
+.trade .bal b{color:#fff;font-variant-numeric:tabular-nums}
+.trade .msg{margin-top:10px;font-size:13px;min-height:20px;color:#7ee2a0}
+.trade .tape{border-top:1px solid #ffffff14;padding:10px 20px;display:flex;gap:28px;overflow:hidden;white-space:nowrap;font:500 12.5px ui-monospace,Menlo,monospace;color:#8fa0b4}
+.trade .tape span b{color:#e8edf3;font-weight:500}
+@media(max-width:980px){.trade .body{grid-template-columns:minmax(0,1fr)}.trade .body>div{border-left:0;border-top:1px solid #ffffff14}.trade .mk{display:none}}
+.modal{position:fixed;inset:0;z-index:90;background:#05090fcc;display:none;place-items:center;padding:20px;backdrop-filter:blur(4px)}
+.modal.on{display:grid}
+.modal .box{width:min(420px,100%);background:#fff;color:var(--ink);border-radius:18px;padding:24px;box-shadow:0 40px 80px #0008}
+.modal h3{display:flex;justify-content:space-between;align-items:center}
+.modal h3 button{border:0;background:none;font-size:26px;cursor:pointer;color:var(--mute)}
+.modal .w{display:flex;align-items:center;gap:14px;width:100%;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;background:#fff;cursor:pointer;font:600 15px var(--h);color:var(--ink);text-align:left}
+.modal .w:hover{border-color:var(--acc)}
+.modal .w i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-style:normal;color:#fff;font:700 14px var(--h);flex:none}
+.modal .w small{display:block;font:400 13px var(--b);color:var(--mute)}
+.modal .w.wait{opacity:.6;pointer-events:none}
+
+footer{background:#070d17;color:#8592a4;font-size:15px;padding:56px 0 40px}
+footer .cols{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:40px}
+footer h4{font:600 14px var(--h);color:#e8edf3;margin-bottom:12px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+footer a{text-decoration:none}footer a:hover{color:#fff}
+footer .legal{margin-top:40px;padding-top:22px;border-top:1px solid #ffffff14;font-size:13.5px}
+@media(max-width:760px){footer .cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav"><div class="wrap">
+<a class="brand" href="#top" aria-label="Carbonado, inicio"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe7ff"/><stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#ffc9a8"/></linearGradient></defs><path d="M57.87 42.72L42.72 57.87L21.28 57.87L6.13 42.72L6.13 21.28L21.28 6.13L42.72 6.13L57.87 21.28" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M43.55 36.78L57.87 42.72M43.55 36.78L42.72 57.87M36.78 43.55L42.72 57.87M36.78 43.55L21.28 57.87M27.22 43.55L21.28 57.87M27.22 43.55L6.13 42.72M20.45 36.78L6.13 42.72M20.45 36.78L6.13 21.28M20.45 27.22L6.13 21.28M20.45 27.22L21.28 6.13M27.22 20.45L21.28 6.13M27.22 20.45L42.72 6.13M36.78 20.45L42.72 6.13M36.78 20.45L57.87 21.28M43.55 27.22L57.87 21.28" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/><path d="M43.55 36.78L36.78 43.55L27.22 43.55L20.45 36.78L20.45 27.22L27.22 20.45L36.78 20.45L43.55 27.22Z" fill="url(#lg1)"/></svg><span>carbonado</span></a>
+<nav aria-label="Principal"><ul>
+<li><a href="#servicios">Servicios</a></li><li><a href="#proceso">Cómo funciona</a></li><li><a href="#clientes">Para quién</a></li><li><a href="#carat">Token CARAT</a></li><li><a href="#trading">Trading</a></li><li><a href="#demo">Demo</a></li></ul></nav>
+<a class="btn pri" href="#contacto">Agendar llamada</a>
+</div></header>
+
+<main id="top">
+<section class="hero" aria-labelledby="h1">
+<img src="media/portada.jpg" alt="Estación de medición Facet instalada junto a una planta de captura de carbono al atardecer">
+<div class="wrap">
+<div>
+<span class="kick rv">Créditos de carbono con dato real</span>
+<h1 id="h1" class="rv d1">Medimos, verificamos y tokenizamos créditos de carbono.</h1>
+<p class="lead rv d2">Instalamos medición en tu planta, convertimos cada tonelada de CO₂ en evidencia auditable y, cuando el registro oficial la emite, la llevamos al mercado como un token respaldado 1 a 1.</p>
+<div class="cta rv d3"><a class="btn pri" href="#contacto">Agendar una llamada</a><a class="btn ghost" href="#proceso">Ver cómo funciona</a></div>
+</div>
+<aside class="tok rv d3" aria-label="Ejemplo de token CARAT con datos de demostración">
+<div class="top"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe7ff"/><stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#ffc9a8"/></linearGradient></defs><path d="M57.87 42.72L42.72 57.87L21.28 57.87L6.13 42.72L6.13 21.28L21.28 6.13L42.72 6.13L57.87 21.28" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M43.55 36.78L57.87 42.72M43.55 36.78L42.72 57.87M36.78 43.55L42.72 57.87M36.78 43.55L21.28 57.87M27.22 43.55L21.28 57.87M27.22 43.55L6.13 42.72M20.45 36.78L6.13 42.72M20.45 36.78L6.13 21.28M20.45 27.22L6.13 21.28M20.45 27.22L21.28 6.13M27.22 20.45L21.28 6.13M27.22 20.45L42.72 6.13M36.78 20.45L42.72 6.13M36.78 20.45L57.87 21.28M43.55 27.22L57.87 21.28" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/><path d="M43.55 36.78L36.78 43.55L27.22 43.55L20.45 36.78L20.45 27.22L27.22 20.45L36.78 20.45L43.55 27.22Z" fill="url(#lg2)"/></svg><div><b>CARAT · CRT-S-018410</b><span>Token de ejemplo</span></div></div>
+<dl><dt>Respaldo</dt><dd>1 tCO₂ almacenada</dd><dt>Planta</dt><dd>Planta demo Bajío</dd><dt>Vintage</dt><dd>2026</dd><dt>N.º de serie</dt><dd>DEMO-2026-018410</dd><dt>Lecturas firmadas</dt><dd id="tk-n">2,880</dd></dl>
+<div class="st"><span>Datos de demostración</span><b>Bloqueada en registro</b></div>
+</aside>
+</div>
+</section>
+
+<div class="facts"><div class="wrap"><div class="rv">
+<div class="f"><b>1 CARAT = 1 tCO₂</b><span>Cada token equivale a una tonelada ya emitida</span></div>
+<div class="f"><b>Cada 15 min</b><span>Lecturas firmadas en el equipo, imposibles de editar</span></div>
+<div class="f"><b>Verificación externa</b><span>Un tercero acreditado revisa la evidencia</span></div>
+<div class="f"><b>Sin serie, no hay token</b><span>Solo tokenizamos lo que el registro ya emitió</span></div>
+</div></div></div>
+
+<section class="sec" id="servicios" aria-labelledby="h-svc"><div class="wrap">
+<div class="sh"><span class="kick rv">Qué hacemos</span><h2 id="h-svc" class="rv d1">Tres servicios que se conectan en una sola cadena.</h2><p class="lead rv d2">Puedes contratar solo la medición, o dejarnos todo el camino: del sensor en tu planta hasta el comprador final.</p></div>
+<div class="svc">
+<article class="card rv"><div class="ph"><img src="media/facet-producto.jpg" alt="Estación de medición Facet de acero inoxidable" loading="lazy"></div><div class="bd"><span class="tag"><i>1</i>Medición · Facet</span><h3>Medimos el CO₂ en tu planta</h3><p>Instalamos Facet, una estación sellada que lee tus instrumentos y firma cada dato en el origen.</p><ul><li>Equipo instalado y mantenido</li><li>Lecturas firmadas cada 15 minutos</li><li>Alerta si alguien abre o manipula el equipo</li></ul></div></article>
+<article class="card rv d1"><div class="ph mine"><canvas id="mine" aria-label="Animación: moléculas de CO₂ medidas se validan y se sellan en bloques de una cadena"></canvas>
+<div class="mh"><span>Oracle · tokenizando CO₂</span><b>● En vivo</b></div>
+<div class="mf"><span id="mn-b">CARAT #18,412 acuñado ✓</span><span id="mn-h">0x9f2a…</span><span id="mn-p">0%</span></div></div><div class="bd"><span class="tag"><i>2</i>Verificación · Oracle</span><h3>Convertimos datos en evidencia</h3><p>Oracle valida cada lectura con reglas públicas y arma el expediente que revisan el verificador y el registro.</p><ul><li>Tablero de toneladas en tiempo real</li><li>Expediente auditable por hora</li><li>Reportes para RENE, impuestos y CBAM</li></ul></div></article>
+<article class="card rv d2"><div class="ph vlt" aria-label="Animación: mercado Vault donde wallets compran y retiran tokens CARAT">
+<div class="mh"><span>Vault · CARAT-S / USDC</span><b>● Mercado</b></div>
+<div class="vp"><b id="vl-p">38.42</b><em id="vl-c">+2.1%</em></div>
+<svg class="vs" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8f0ff" stop-opacity=".3"/><stop offset="1" stop-color="#a8f0ff" stop-opacity="0"/></linearGradient></defs><path id="vl-a" fill="url(#vg)"/><path id="vl-l" fill="none" stroke="#a8f0ff" stroke-width="1.6"/><circle id="vl-d" r="3" fill="#fff"/></svg>
+<div class="vf" id="vl-f"></div></div><div class="bd"><span class="tag"><i>3</i>Tokenización · CARAT y Vault</span><h3>Llevamos tus créditos al mercado</h3><p>Cada tonelada emitida se convierte en un token CARAT que compradores verificados adquieren y retiran.</p><ul><li>Tokens respaldados 1 a 1 en registro</li><li>Mercado B2B con cuentas verificadas</li><li>Certificado público al retirar</li></ul></div></article>
+</div>
+</div></section>
+
+<section class="band" aria-label="Dónde se conecta · Parques solares"><img src="media/sector-solar.jpg" alt="Estación Carbonado Facet en un parque solar del desierto" data-par loading="lazy"><span class="idx">01 / 04</span><div class="wrap"><span class="kick rv">Dónde se conecta · Parques solares</span><h2 class="rv d1">Facet · Solar junto al medidor oficial.</h2><p class="rv d2">Lee la energía exportada cada 15 minutos y la convierte en toneladas de CO₂ evitadas, con firma en el origen.</p><div class="chips rv d3"><span>Medidor oficial</span><span>Inversores</span><span>tCO₂ evitadas</span></div></div></section>
+<section class="sec white" id="proceso" aria-labelledby="h-proc"><div class="wrap">
+<div class="sh c"><span class="kick rv">Cómo funciona</span><h2 id="h-proc" class="rv d1">De la planta al comprador en cinco pasos.</h2><p class="lead rv d2">Cada paso deja evidencia que un tercero puede revisar. Ninguna tonelada se salta un paso.</p></div>
+<div class="proc" id="proc"><div class="rail"><i></i></div>
+<div class="stp"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20V10l4 3V9l4 3V6l6 4v10"/></svg></span><span class="n">PASO 1</span><h3>Medir</h3><p>Facet registra el CO₂ capturado o la energía generada en la planta.</p><span class="who us">Carbonado</span></div>
+<div class="stp"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="n">PASO 2</span><h3>Validar</h3><p>Oracle revisa y sella cada lectura. Si alguien altera un dato, se detecta.</p><span class="who us">Carbonado</span></div>
+<div class="stp"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="n">PASO 3</span><h3>Verificar</h3><p>Un verificador independiente revisa el expediente de evidencia.</p><span class="who">Verificador</span></div>
+<div class="stp"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="n">PASO 4</span><h3>Emitir</h3><p>El registro oficial emite el crédito con su número de serie.</p><span class="who">Registro</span></div>
+<div class="stp"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l5 6-9 12L3 9z"/><path d="M3 9h18M8 3l4 18M16 3l-4 18"/></svg></span><span class="n">PASO 5</span><h3>Tokenizar y vender</h3><p>Se acuña un CARAT por tonelada y se vende en Vault. Al retirarlo, el comprador recibe su certificado.</p><span class="who us">Carbonado</span></div>
+</div>
+<div class="anim rv" id="anim">
+<div class="hd"><b>Míralo en acción: del sensor al comprador</b><button type="button" id="an-pp">Pausar</button></div>
+<div class="stagebox" id="sbox"><div class="stage" id="stage">
+<svg class="flow" viewBox="0 0 1250 430" aria-hidden="true"><path id="fp0" d="M142 81 C170 81,170 190,196 190"/><path id="fp1" d="M142 165 C170 165,170 190,196 190"/><path id="fp2" d="M142 249 C170 249,170 200,196 200"/><path id="fp3" d="M142 333 C170 333,170 200,196 200"/></svg>
+<div class="srcs" id="an-src">
+<button class="src" type="button" data-s="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l3-8h12l3 8z"/><path d="M8 11l-1 8M12 11v8M16 11l1 8M4.5 15h15"/><circle cx="12" cy="5" r="2"/><path d="M12 1.5v.5M15.5 5h.5M8 5h.5M14.5 2.5l.4-.4M9.1 2.1l.4.4"/></svg><div><b>Solar</b><span>CARAT-A</span></div></button>
+<button class="src" type="button" data-s="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v13M10 22h4"/><circle cx="12" cy="8" r="1.3"/><path d="M12 7l-1-6 2 0zM13 8.5l5 3-1 1.6zM11 8.5l-5 3 1 1.6z"/></svg><div><b>Eólica</b><span>CARAT-A</span></div></button>
+<button class="src" type="button" data-s="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V11l5 3v-3l5 3V8h3v13z"/><path d="M18 21V4h3v17M2 21h20"/><path d="M19.5 1.5c0 .8-1 .8-1 1.5"/></svg><div><b>CCU</b><span>CARAT-U</span></div></button>
+<button class="src" type="button" data-s="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="1.5"/><circle cx="8" cy="12" r="3"/><circle cx="16" cy="12" r="3"/><path d="M8 9v6M5 12h6M16 9v6M13 12h6"/><path d="M6 21h12"/></svg><div><b>DAC</b><span>CARAT-S</span></div></button>
+</div>
+<div class="inner">
+<span class="lab" style="left:-150px">Fuente</span><span class="lab" style="left:31px">Facet en planta</span><span class="lab" style="left:179px">Firma y cifrado</span><span class="lab" style="left:360px">Oracle · cadena</span><span class="lab" style="left:605px">Registro oficial</span><span class="lab" style="left:875px">Marketplace</span>
+<div class="dev"><div class="scr" id="an-scr">12.84<small>t/h CO₂</small></div><div class="plate"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe7ff"/><stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#ffc9a8"/></linearGradient></defs><path d="M57.87 42.72L42.72 57.87L21.28 57.87L6.13 42.72L6.13 21.28L21.28 6.13L42.72 6.13L57.87 21.28" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M43.55 36.78L57.87 42.72M43.55 36.78L42.72 57.87M36.78 43.55L42.72 57.87M36.78 43.55L21.28 57.87M27.22 43.55L21.28 57.87M27.22 43.55L6.13 42.72M20.45 36.78L6.13 42.72M20.45 36.78L6.13 21.28M20.45 27.22L6.13 21.28M20.45 27.22L21.28 6.13M27.22 20.45L21.28 6.13M27.22 20.45L42.72 6.13M36.78 20.45L42.72 6.13M36.78 20.45L57.87 21.28M43.55 27.22L57.87 21.28" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/><path d="M43.55 36.78L36.78 43.55L27.22 43.55L20.45 36.78L20.45 27.22L27.22 20.45L36.78 20.45L43.55 27.22Z" fill="url(#lg3)"/></svg> carbonado</div><span class="led"></span></div><div class="dev pole" style="left:112px;top:296px;width:18px;height:110px;border-radius:0;box-shadow:none"></div>
+<div class="agate"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i></div>
+<div id="an-blk"></div>
+<div class="reg" id="an-reg"><b id="an-exp">Expediente nov. 2026</b><div class="ln"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:90%"></div><div class="ln" style="width:60%"></div><div class="ver" id="an-ver">✓ Verificado</div><div class="stamp" id="an-stp">EMITIDO · 1 tCO₂<span id="an-ser">MX-2026-018410</span></div></div>
+<div class="coin" id="an-coin"><div class="c"><span id="an-cc" style="font:700 12px var(--h)">1 CARAT</span><span>= 1 tCO₂</span></div></div>
+<div class="mkt"><div class="t"><span id="an-pair">CARAT-S / USD</span><em>Demo</em></div><div class="ob"><div class="a"><span>38.90</span><span>120</span></div><div class="a"><span>38.70</span><span>64</span></div><div class="b"><span>38.40</span><span>90</span></div><div class="b"><span>38.20</span><span>210</span></div></div>
+<div class="ord" id="an-ord"><b id="an-ot">Orden de compra · 1 CARAT</b><span>wallet 0x7a3f…9e1</span></div>
+<div class="wl"><span>Wallet del comprador</span><b id="an-wb">4 CARAT</b></div></div>
+<div id="an-pk"></div>
+</div></div></div>
+<div class="steps" id="an-st">
+<button type="button"><b>1 · Mide en la fuente</b><span>Facet registra la energía o el CO₂ de la fuente y firma cada lectura.</span></button>
+<button type="button"><b>2 · Cifra y encadena</b><span>La lectura viaja cifrada y Oracle la encadena: nadie puede editarla.</span></button>
+<button type="button"><b>3 · Emite el registro</b><span>Con el expediente verificado, el registro emite la tonelada con serie.</span></button>
+<button type="button"><b>4 · Se acuña el CARAT</b><span>Un token por tonelada emitida y bloqueada.</span></button>
+<button type="button"><b>5 · Se vende</b><span>Un comprador verificado lo compra con su wallet en el marketplace.</span></button>
+</div></div>
+<div class="gate rv"><b>Importante</b><span>Carbonado no emite créditos: los emite el registro oficial. Nosotros medimos, preparamos la evidencia y tokenizamos únicamente lo que ya fue emitido.</span></div>
+</div></section>
+
+<section class="band" aria-label="Dónde se conecta · Parques eólicos"><img src="media/sector-eolico.jpg" alt="Estación Carbonado Facet en un parque eólico al atardecer" data-par loading="lazy"><span class="idx">02 / 04</span><div class="wrap"><span class="kick rv">Dónde se conecta · Parques eólicos</span><h2 class="rv d1">Cada aerogenerador, medido y firmado.</h2><p class="rv d2">Facet se instala en la subestación del parque y registra la generación real, sin estimaciones ni factores por defecto.</p><div class="chips rv d3"><span>Subestación</span><span>Generación horaria</span><span>tCO₂ evitadas</span></div></div></section>
+<section class="sec" id="clientes" aria-labelledby="h-aud"><div class="wrap">
+<div class="sh"><span class="kick rv">Para quién</span><h2 id="h-aud" class="rv d1">Trabajamos con quien genera los créditos y con quien los compra.</h2></div>
+<div class="aud">
+<article class="card rv"><div class="ph"><img src="media/planta-real.jpg" alt="Planta de captura de carbono al atardecer" loading="lazy"></div><div class="bd"><span class="tag">Plantas y parques</span><h3>Si generas toneladas de CO₂ evitadas o capturadas</h3><p>Plantas de captura de CO₂, parques solares y eólicos, e industrias con proyectos de reducción.</p><ul><li>Monetiza tus toneladas con dato medido, no estimado</li><li>Cumple con RENE, impuestos estatales y CBAM con el mismo dato</li><li>Vende a compradores verificados sin intermediarios opacos</li></ul><a class="btn line" href="#contacto" data-t="planta">Soy planta o parque</a></div></article>
+<article class="card rv d1"><div class="ph"><img src="media/certificado-real.jpg" alt="Certificado de retiro de créditos de carbono en una tableta" loading="lazy"></div><div class="bd"><span class="tag">Empresas compradoras</span><h3>Si necesitas compensar las emisiones de tu empresa</h3><p>Corporativos con metas de neutralidad, exportadores y empresas con obligaciones de reporte.</p><ul><li>Créditos trazables hasta la planta y la hora de medición</li><li>Sin doble conteo: cada token es una tonelada única</li><li>Certificado público de retiro a nombre de tu empresa</li></ul><a class="btn line" href="#contacto" data-t="comprador">Quiero comprar créditos</a></div></article>
+</div>
+</div></section>
+
+<section class="sec white" id="facet" aria-labelledby="h-facet"><div class="wrap prod">
+<div class="img rv"><img src="media/facet-producto.jpg" alt="Estación Facet: gabinete de acero inoxidable con pantalla y techo antilluvia" loading="lazy"></div>
+<div>
+<span class="kick rv">El equipo · Facet</span>
+<h2 id="h-facet" class="rv d1" style="margin-top:14px">Una estación de medición hecha para la intemperie.</h2>
+<p class="lead rv d2" style="margin-top:16px">Facet se conecta a los instrumentos que ya tiene tu planta. Firma cada lectura dentro de un chip seguro, así nadie puede cambiarla después.</p>
+<div class="cfg rv d2"><span>Facet · CO₂ para plantas de captura</span><span>Facet · Solar y eólica para parques</span></div>
+<div class="sectors rv d2"><span>Captura de CO₂</span><span>Parques solares</span><span>Parques eólicos</span><span>Cementeras y acereras</span><span>Biogás y rellenos sanitarios</span><span>Geotermia</span><span>Ingenios azucareros</span></div>
+<div class="specs rv d3">
+<div><b>Gabinete</b><span>Acero inoxidable 316L, IP66</span></div>
+<div><b>Seguridad</b><span>Cerradura antivandálica y sensor de apertura</span></div>
+<div><b>Firma</b><span>Chip seguro con firma ECDSA</span></div>
+<div><b>Respaldo</b><span>Batería para seguir midiendo en cortes</span></div>
+<div><b>Conexión</b><span>Modbus, DLMS y 4–20 mA</span></div>
+<div><b>Pantalla</b><span>Lectura y estado visibles en sitio</span></div>
+</div>
+<p class="note rv" style="margin-top:16px">Especificaciones de diseño. El equipo aún no está certificado.</p>
+</div>
+</div></section>
+
+<section class="band" aria-label="Dónde se conecta · Industria pesada"><img src="media/sector-cemento.jpg" alt="Estación Carbonado Facet junto a una cementera con unidad de captura" data-par loading="lazy"><span class="idx">03 / 04</span><div class="wrap"><span class="kick rv">Dónde se conecta · Industria pesada</span><h2 class="rv d1">Cementeras y acereras con captura de CO₂.</h2><p class="rv d2">Medimos el CO₂ capturado en la chimenea y el que se almacena o reutiliza. El mismo dato sirve para CBAM y para generar créditos.</p><div class="chips rv d3"><span>Caudal y pureza de CO₂</span><span>CBAM</span><span>CARAT-S · CARAT-U</span></div></div></section>
+<section class="sec dark" id="carat" aria-labelledby="h-carat"><div class="wrap tokg">
+<div>
+<span class="kick rv">El token · CARAT ($CRT)</span>
+<h2 id="h-carat" class="rv d1" style="margin-top:14px">Qué hay detrás de cada token.</h2>
+<p class="lead rv d2" style="margin-top:16px">Un CARAT es un certificado digital de una tonelada de CO₂ que el registro oficial ya emitió y que queda bloqueada a su nombre. No es una criptomoneda especulativa ni un medio de pago.</p>
+<div class="cls rv d3">
+<div><b>CARAT-S</b><span>CO₂ capturado y almacenado</span></div>
+<div><b>CARAT-U</b><span>CO₂ capturado y reutilizado</span></div>
+<div><b>CARAT-A</b><span>Emisiones evitadas (solar, eólica)</span></div>
+<div><b>CARAT-N</b><span>Soluciones basadas en naturaleza</span></div>
+</div>
+</div>
+<div class="anat rv d2"><img src="media/carat.jpg" alt="" aria-hidden="true">
+<dl><dt>Token</dt><dd>CRT-S-018410</dd><dt>Equivale a</dt><dd>1 tonelada de CO₂</dd><dt>Planta de origen</dt><dd>Planta demo Bajío</dd><dt>Periodo medido</dt><dd>Noviembre 2026</dd><dt>N.º de serie</dt><dd>DEMO-2026-018410</dd><dt>Registro</dt><dd>Cuenta de custodia</dd><dt>Estado</dt><dd class="ok">✓ Bloqueada · respaldada</dd><dt></dt><dd style="color:#8592a4;font-size:13.5px">Ejemplo con datos ficticios</dd></dl>
+</div>
+</div></section>
+
+<section class="sec dark" id="trading" aria-labelledby="h-tr" style="background:#08111d"><div class="wrap">
+<div class="sh"><span class="kick rv">Carbonado Vault · plataforma de trading</span><h2 id="h-tr" class="rv d1">Compra, vende y retira CARAT desde tu wallet.</h2><p class="lead rv d2">Un mercado para empresas verificadas, conectado a las wallets más usadas. Cada token muestra su planta, clase y serie, y al retirarlo recibes tu certificado.</p></div>
+<div class="trade rv" id="trade">
+<div class="tb"><a class="brand" href="#trading" style="color:#fff"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe7ff"/><stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#ffc9a8"/></linearGradient></defs><path d="M57.87 42.72L42.72 57.87L21.28 57.87L6.13 42.72L6.13 21.28L21.28 6.13L42.72 6.13L57.87 21.28" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M43.55 36.78L57.87 42.72M43.55 36.78L42.72 57.87M36.78 43.55L42.72 57.87M36.78 43.55L21.28 57.87M27.22 43.55L21.28 57.87M27.22 43.55L6.13 42.72M20.45 36.78L6.13 42.72M20.45 36.78L6.13 21.28M20.45 27.22L6.13 21.28M20.45 27.22L21.28 6.13M27.22 20.45L21.28 6.13M27.22 20.45L42.72 6.13M36.78 20.45L42.72 6.13M36.78 20.45L57.87 21.28M43.55 27.22L57.87 21.28" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/><path d="M43.55 36.78L36.78 43.55L27.22 43.55L20.45 36.78L20.45 27.22L27.22 20.45L36.78 20.45L43.55 27.22Z" fill="url(#lg4)"/></svg><span>Vault</span></a>
+<div class="mk" id="tr-mk"><button class="on" data-m="S">CARAT-S</button><button data-m="U">CARAT-U</button><button data-m="A">CARAT-A</button><button data-m="N">CARAT-N</button></div>
+<button class="wbtn" id="tr-w" type="button"><i></i><span>Conectar wallet</span></button></div>
+<div class="body">
+<div><div class="px"><span style="font:600 14px var(--h);color:#8fa0b4" id="tr-pair">CARAT-S / USDC</span><b id="tr-p">38.42</b><em id="tr-c">+2.1% 24h</em></div>
+<div class="st"><span>Volumen 24h <b id="tr-v">1,840 CARAT</b></span><span>Toneladas bloqueadas <b>18,410 t</b></span><span>Planta <b>Bajío (demo)</b></span></div>
+<svg class="ch" id="tr-ch" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8f0ff" stop-opacity=".25"/><stop offset="1" stop-color="#a8f0ff" stop-opacity="0"/></linearGradient></defs><path id="tr-a" fill="url(#tg)"/><path id="tr-l" fill="none" stroke="#a8f0ff" stroke-width="2"/></svg></div>
+<div><h4>Libro de órdenes</h4><div class="ob" id="tr-ob"></div></div>
+<div><div class="tabs" id="tr-tabs"><button class="on" data-k="buy">Comprar</button><button data-k="sell">Vender</button><button data-k="ret">Retirar</button></div>
+<label for="tr-q">Cantidad (CARAT = tCO₂)</label><input id="tr-q" type="number" min="1" value="10">
+<div class="tot"><span id="tr-tl">Total</span><b id="tr-t">384.20 USDC</b></div>
+<button class="go" id="tr-go" type="button">Conectar wallet para operar</button>
+<div class="msg" id="tr-msg" aria-live="polite"></div>
+<div class="bal"><div><span>USDC</span><b id="tr-bu">—</b></div><div><span>CARAT-S</span><b id="tr-bc">—</b></div><div><span>Retiradas</span><b id="tr-br">—</b></div></div></div>
+</div>
+<div class="tape" id="tr-tape"></div>
+</div>
+<p class="note rv" style="margin-top:16px">Demostración con precios y saldos ficticios. Vault solo operará con cuentas verificadas (KYC) y wallets en lista blanca, en los países donde la ley lo permita.</p>
+</div></section>
+<div class="modal" id="wm" role="dialog" aria-modal="true" aria-labelledby="wm-t"><div class="box"><h3 id="wm-t">Conectar wallet<button type="button" id="wm-x" aria-label="Cerrar">×</button></h3><p class="note" style="margin-top:6px">Elige cómo quieres conectarte. Esto es una demostración: no se conecta ninguna wallet real.</p>
+<button class="w" data-w="MetaMask"><i style="background:#e2761b">M</i><span>MetaMask<small>Extensión del navegador</small></span></button>
+<button class="w" data-w="WalletConnect"><i style="background:#3b99fc">W</i><span>WalletConnect<small>Escanea con tu wallet móvil</small></span></button>
+<button class="w" data-w="Coinbase Wallet"><i style="background:#0052ff">C</i><span>Coinbase Wallet<small>App o extensión</small></span></button>
+<button class="w" data-w="Ledger"><i style="background:#111">L</i><span>Ledger<small>Wallet de hardware</small></span></button>
+<button class="w" data-w="Custodia Carbonado"><i style="background:#0b6e8f">CB</i><span>Cuenta empresarial Carbonado<small>Custodia para empresas sin wallet propia</small></span></button>
+</div></div>
+<section class="sec" id="demo" aria-labelledby="h-demo"><div class="wrap">
+<div class="sh c"><span class="kick rv">Demo</span><h2 id="h-demo" class="rv d1">Simula un mes de operación.</h2><p class="lead rv d2">Elige tu tipo de proyecto y cuántas toneladas genera al mes. Verás cómo avanza el dato hasta convertirse en tokens.</p></div>
+<div class="sim rv">
+<form id="sim">
+<div><label for="s-t">Tipo de proyecto</label><select id="s-t"><option value="S">Captura y almacenamiento de CO₂</option><option value="U">Captura y uso de CO₂</option><option value="A">Parque solar o eólico</option></select></div>
+<div><label for="s-v">Toneladas de CO₂ al mes</label><input id="s-v" type="range" min="100" max="5000" step="50" value="1200"><div class="val"><span>100</span><b id="s-o">1,200 t</b><span>5,000</span></div></div>
+<button class="btn pri" type="submit" id="s-go">Simular el mes</button>
+<p class="note">Datos ficticios con fines ilustrativos. No es una estimación de ingresos.</p>
+</form>
+<div class="out" aria-live="polite">
+<div class="row" data-i="0"><span class="ck">✓</span><div><b>Lecturas firmadas</b><small>30 días × 96 lecturas por día</small></div><span class="v" id="r0">—</span></div>
+<div class="row" data-i="1"><span class="ck">✓</span><div><b>Validadas por Oracle</b><small id="r1s">Huecos marcados, nunca rellenados</small></div><span class="v" id="r1">—</span></div>
+<div class="row" data-i="2"><span class="ck">✓</span><div><b>Revisadas por el verificador</b><small>Toneladas en el expediente</small></div><span class="v" id="r2">—</span></div>
+<div class="row" data-i="3"><span class="ck">✓</span><div><b>Emitidas por el registro</b><small id="r3s">Con número de serie</small></div><span class="v" id="r3">—</span></div>
+<div class="row" data-i="4"><span class="ck">✓</span><div><b>Tokens CARAT acuñados</b><small id="r4s">1 por tonelada emitida</small></div><span class="v" id="r4">—</span></div>
+<div class="res" id="res"><span>Listos para venderse en Carbonado Vault</span><b id="rf">0 CARAT</b></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" aria-label="Dónde se conecta · Biogás y rellenos sanitarios"><img src="media/sector-biogas.jpg" alt="Estación Carbonado Facet en una planta de biogás" data-par loading="lazy"><span class="idx">04 / 04</span><div class="wrap"><span class="kick rv">Dónde se conecta · Biogás y rellenos sanitarios</span><h2 class="rv d1">Metano capturado, medido antes de quemarse.</h2><p class="rv d2">En rellenos sanitarios y biodigestores, Facet mide el gas que se captura y se convierte en energía en lugar de escapar a la atmósfera.</p><div class="chips rv d3"><span>Flujo de biogás</span><span>% de metano</span><span>Antorcha y motores</span></div></div></section>
+<section class="sec dark" id="video" aria-labelledby="h-vid"><div class="wrap">
+<div class="sh c"><span class="kick rv">Video</span><h2 id="h-vid" class="rv d1">Carbonado en menos de tres minutos.</h2></div>
+<div class="vid rv" id="vid"><video preload="none" playsinline poster="media/carbonado-explicativo.jpg"><source src="media/carbonado-explicativo.mp4" type="video/mp4"></video><button type="button" aria-label="Reproducir el video"><span><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg></span></button></div>
+</div></section>
+
+<section class="sec" aria-labelledby="h-comp"><div class="wrap">
+<div class="sh"><span class="kick rv">Cumplimiento</span><h2 id="h-comp" class="rv d1">El mismo dato sirve para tus obligaciones de reporte.</h2></div>
+<div class="comp">
+<div class="rv"><span class="k">México · estados</span><h3>Impuestos al carbono</h3><p>Reportes medidos para los estados que gravan emisiones.</p></div>
+<div class="rv d1"><span class="k">México · RENE</span><h3>Registro de emisiones</h3><p>Datos firmados para el reporte anual obligatorio.</p></div>
+<div class="rv d2"><span class="k">México · SCE</span><h3>Comercio de emisiones</h3><p>Medición, reporte y verificación listos para el sistema.</p></div>
+<div class="rv d3"><span class="k">Unión Europea</span><h3>CBAM</h3><p>Emisiones medidas para exportadores de acero, cemento y aluminio.</p></div>
+</div>
+<p class="note rv" style="margin-top:18px">Resumen orientativo, no es asesoría legal ni fiscal.</p>
+</div></section>
+
+<section class="sec white" id="faq" aria-labelledby="h-faq"><div class="wrap">
+<div class="sh c"><span class="kick rv">Preguntas frecuentes</span><h2 id="h-faq" class="rv d1">Lo que más nos preguntan.</h2></div>
+<div class="faq rv">
+<details open><summary>¿Qué es un crédito de carbono?</summary><p>Es un certificado que representa una tonelada de CO₂ que dejó de emitirse o que se retiró de la atmósfera. Lo emite un registro oficial después de que un verificador independiente revisa la evidencia.</p></details>
+<details><summary>¿Qué hace Carbonado exactamente?</summary><p>Tres cosas: medimos en tu planta con Facet, convertimos esos datos en evidencia auditable con Oracle y, una vez que el registro emite los créditos, los tokenizamos como CARAT para venderlos en Carbonado Vault.</p></details>
+<details><summary>¿Carbonado emite créditos?</summary><p>No. Los créditos los emite el registro oficial. Nosotros preparamos la evidencia y tokenizamos solo lo que ya tiene número de serie.</p></details>
+<details><summary>¿Qué es CARAT y por qué un token?</summary><p>CARAT es la versión digital de un crédito ya emitido: 1 CARAT equivale a 1 tonelada bloqueada en el registro. Como token, se puede transferir y retirar de forma rápida, trazable y sin doble conteo.</p></details>
+<details><summary>¿Qué necesito instalar en mi planta?</summary><p>Una estación Facet junto a los instrumentos que ya mides: caudalímetro y analizador de CO₂ en plantas de captura, o el medidor oficial en parques solares. Nosotros la instalamos y la mantenemos.</p></details>
+<details><summary>¿Quién puede comprar CARAT?</summary><p>Empresas con cuenta verificada (identidad y controles antilavado), solo en los países donde la ley lo permite. CARAT no se ofrece al público en general.</p></details>
+</div>
+</div></section>
+
+<section class="sec dark" id="contacto" aria-labelledby="h-cta"><div class="wrap cta">
+<div>
+<span class="kick rv">Socios fundadores</span>
+<h2 id="h-cta" class="rv d1" style="margin-top:14px">Buscamos nuestras primeras plantas, parques y compradores.</h2>
+<p class="lead rv d2" style="margin-top:16px">Empezamos con pilotos en Querétaro y Zacatecas. Cuéntanos de tu proyecto y te contactamos para una llamada de 30 minutos.</p>
+<ul class="rv d3"><li>Evaluación sin costo de tu proyecto</li><li>Instalación y medición a cargo de Carbonado</li><li>Acompañamiento con verificador y registro</li></ul>
+</div>
+<form class="rv d2" id="form">
+<div><label for="f-n">Nombre</label><input id="f-n" required autocomplete="name"></div>
+<div><label for="f-e">Empresa</label><input id="f-e" required autocomplete="organization"></div>
+<div class="full"><label for="f-m">Correo</label><input id="f-m" type="email" required autocomplete="email"></div>
+<div class="full"><label for="f-t">Me interesa como</label><select id="f-t"><option value="planta">Planta o parque que genera créditos</option><option value="comprador">Empresa que quiere comprar créditos</option><option value="otro">Otro</option></select></div>
+<button class="btn pri full" type="submit">Enviar solicitud</button>
+<output class="full" id="f-o" hidden></output>
+<p class="note full">Este formulario aún no envía datos: prepara un resumen que puedes copiar.</p>
+</form>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+<div class="cols">
+<div><a class="brand" href="#top" style="color:#e8edf3"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe7ff"/><stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#ffc9a8"/></linearGradient></defs><path d="M57.87 42.72L42.72 57.87L21.28 57.87L6.13 42.72L6.13 21.28L21.28 6.13L42.72 6.13L57.87 21.28" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M43.55 36.78L57.87 42.72M43.55 36.78L42.72 57.87M36.78 43.55L42.72 57.87M36.78 43.55L21.28 57.87M27.22 43.55L21.28 57.87M27.22 43.55L6.13 42.72M20.45 36.78L6.13 42.72M20.45 36.78L6.13 21.28M20.45 27.22L6.13 21.28M20.45 27.22L21.28 6.13M27.22 20.45L21.28 6.13M27.22 20.45L42.72 6.13M36.78 20.45L42.72 6.13M36.78 20.45L57.87 21.28M43.55 27.22L57.87 21.28" stroke="currentColor" stroke-width="1.2" stroke-opacity=".55"/><path d="M43.55 36.78L36.78 43.55L27.22 43.55L20.45 36.78L20.45 27.22L27.22 20.45L36.78 20.45L43.55 27.22Z" fill="url(#lg5)"/></svg><span>carbonado</span></a><p style="margin-top:14px;max-width:42ch">Medición, verificación y tokenización de créditos de carbono. Medido, no estimado.</p></div>
+<div><h4>Servicios</h4><ul><li><a href="#servicios">Medición · Facet</a></li><li><a href="#servicios">Verificación · Oracle</a></li><li><a href="#carat">Token CARAT</a></li><li><a href="#demo">Demo</a></li></ul></div>
+<div><h4>Empresa</h4><ul><li><a href="#proceso">Cómo funciona</a></li><li><a href="#clientes">Para quién</a></li><li><a href="#faq">Preguntas</a></li><li><a href="#contacto">Contacto</a></li></ul></div>
+</div>
+<p class="legal">Carbonado no es emisor ni registro de créditos de carbono. CARAT es un certificado digital, no un medio de pago; no se ofrece al público y nada en este sitio es oferta de valores ni asesoría financiera. Las imágenes son ilustrativas y los datos mostrados son de demostración. Nombre sujeto a búsqueda de marca.</p>
+</div></footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nav=$('#nav'),onS=()=>nav.classList.toggle('solid',scrollY>60);addEventListener('scroll',onS,{passive:true});onS();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{rootMargin:'0px 0px -10% 0px'});
+$$('.rv,.proc').forEach(e=>io.observe(e));
+
+// minado de CO₂ en la tarjeta de Oracle
+(()=>{const c=$('#mine');if(!c)return;const g=c.getContext('2d');let W,H;const fit=()=>{const d=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);};fit();addEventListener('resize',fit);
+ let vis=false;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(c);
+ const hx=n=>{let h='';for(let i=0;i<n;i++)h+='0123456789abcdef'[Math.random()*16|0];return h;};
+ const M=Array.from({length:26},()=>({x:Math.random(),y:Math.random(),a:Math.random()*6,s:.3+Math.random()*.5,st:0}));
+ let prog=0,blk=18412,chain=[],flash=0,last=performance.now(),rot=0;
+ const hexP=(x,y,r,a=0)=>{g.beginPath();for(let k=0;k<6;k++){const t=a+k*Math.PI/3;g[k?'lineTo':'moveTo'](x+r*Math.cos(t),y+r*Math.sin(t));}g.closePath();};
+ const mol=(x,y,a,al,col)=>{const dx=Math.cos(a)*7,dy=Math.sin(a)*7;g.globalAlpha=al;g.strokeStyle=col;g.lineWidth=1.2;g.beginPath();g.moveTo(x-dx,y-dy);g.lineTo(x+dx,y+dy);g.stroke();g.fillStyle='#cfd6de';g.beginPath();g.arc(x,y,2.6,0,7);g.fill();g.fillStyle=col;g.beginPath();g.arc(x-dx,y-dy,2.1,0,7);g.arc(x+dx,y+dy,2.1,0,7);g.fill();};
+ const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(vis&&W){g.clearRect(0,0,W,H);const cx=W*.5,cy=H*.42,R=Math.min(W,H)*.13;rot+=dt*(reduce?0:.4);
+   // rejilla
+   g.globalAlpha=.07;g.strokeStyle='#a8f0ff';g.lineWidth=1;for(let x=0;x<W;x+=22){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}for(let y=0;y<H;y+=22){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+   // moléculas atraídas al bloque
+   for(const m of M){let x=m.x*W,y=m.y*H;const dx=cx-x,dy=cy-y,d=Math.hypot(dx,dy);
+    if(!reduce){m.x+=dx/d*m.s*dt*.25*(1+60/d);m.y+=dy/d*m.s*dt*.25*(1+60/d);m.a+=dt;}
+    if(d<R*.9){prog=Math.min(1,prog+.035);m.x=Math.random()<.5?-.02:1.02;m.y=Math.random();}
+    const near=1-Math.min(1,d/(W*.5));mol(x,y,m.a,.35+.6*near,near>.6?'#a8f0ff':'#6f8aa3');}
+   // anillo de progreso
+   g.globalAlpha=1;g.lineWidth=3;g.strokeStyle='#ffffff18';g.beginPath();g.arc(cx,cy,R+12,0,7);g.stroke();
+   g.strokeStyle='#a8f0ff';g.beginPath();g.arc(cx,cy,R+12,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);g.stroke();
+   // bloque hexagonal con hash
+   const gl=g.createRadialGradient(cx,cy,0,cx,cy,R*2.2);gl.addColorStop(0,`rgba(168,240,255,${.18+flash*.5})`);gl.addColorStop(1,'rgba(168,240,255,0)');g.fillStyle=gl;g.fillRect(cx-R*2.2,cy-R*2.2,R*4.4,R*4.4);
+   hexP(cx,cy,R,rot*.3);g.fillStyle='#0d2233';g.fill();g.strokeStyle='#a8f0ff';g.lineWidth=1.5;g.stroke();
+   hexP(cx,cy,R*.62,-rot*.5);g.strokeStyle='#a8f0ff66';g.lineWidth=1;g.stroke();
+   g.save();hexP(cx,cy,R*.95,rot*.3);g.clip();g.font='9px ui-monospace,Menlo,monospace';g.fillStyle='#a8f0ff30';if(!window._hl||now-window._ht>160){window._hl=Array.from({length:8},()=>hx(14));window._ht=now;}window._hl.forEach((l,i)=>g.fillText(l,cx-R,cy-R+12+i*11));g.restore();
+   g.globalAlpha=1;g.fillStyle='#e8edf3';g.font='600 11px Montserrat,sans-serif';g.textAlign='center';g.fillText('CO₂',cx,cy+1);g.font='500 9px Montserrat,sans-serif';g.fillStyle='#8fa0b4';g.fillText((prog).toFixed(2)+' t',cx,cy+12);g.textAlign='left';
+   // bloque minado → cadena
+   if(prog>=1){prog=0;flash=1;blk++;chain.push({x:cx,y:cy,t:0});$('#mn-b').textContent='CARAT #'+blk.toLocaleString('en-US')+' acuñado ✓';}
+   flash=Math.max(0,flash-dt*1.5);
+   const yb=H-44;chain.forEach((b,i)=>{b.t+=dt;const k=Math.min(1,b.t/.8),e=1-Math.pow(1-k,3);const tx=W-26-(chain.length-1-i)*30;b.x+=(tx-b.x)*e*.2;b.y+=(yb-b.y)*e*.25;const s=11;
+    g.globalAlpha=Math.max(0,1-(W-26-b.x)/(W-10));const oc=(r)=>{g.beginPath();for(let q=0;q<8;q++){const t=Math.PI/8+q*Math.PI/4;g[q?'lineTo':'moveTo'](b.x+r*Math.cos(t),b.y+r*Math.sin(t));}g.closePath();};oc(s+1);const cg=g.createLinearGradient(b.x-s,b.y-s,b.x+s,b.y+s);cg.addColorStop(0,'#7fe7ff');cg.addColorStop(.55,'#e6f6fb');cg.addColorStop(1,'#ffc9a8');g.fillStyle=cg;g.fill();g.fillStyle='#0d1726';g.font='700 8px Montserrat,sans-serif';g.textAlign='center';g.fillText('C',b.x,b.y+3);g.textAlign='left';
+    if(false){const p=chain[i-1];g.strokeStyle='#7ee2a088';g.beginPath();g.moveTo(p.x+s,p.y);g.lineTo(b.x-s,b.y);g.stroke();}});
+   chain=chain.slice(-12);g.globalAlpha=1;
+   if(now-(window._mt||0)>200){window._mt=now;$('#mn-h').textContent='0x'+hx(4)+'…'+hx(4);}$('#mn-p').textContent=Math.round(prog*100)+'%';}
+  requestAnimationFrame(loop);};requestAnimationFrame(loop);
+})();
+
+// mini mercado Vault en la tarjeta 3
+(()=>{const L=$('#vl-l');if(!L)return;let p=38.42,h=Array.from({length:40},(_,i)=>37.6+Math.sin(i/5)*.35+i*.02);h[h.length-1]=p;
+ const draw=()=>{const mn=Math.min(...h)-.05,mx=Math.max(...h)+.05;const pts=h.map((v,i)=>[i/(h.length-1)*300,76-(v-mn)/(mx-mn)*70]);const d=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');L.setAttribute('d',d);$('#vl-a').setAttribute('d',d+'L300 80L0 80Z');const e=pts[pts.length-1];$('#vl-d').setAttribute('cx',e[0]);$('#vl-d').setAttribute('cy',e[1]);$('#vl-p').textContent=p.toFixed(2);};
+ const W=['0x7a3f…9e1','0x1c9b…44d','0xe02a…7f3','Cuenta emp. MX','0x5b71…a20'];const F=$('#vl-f');let k=0;
+ const ev=()=>{k++;const w=W[k%W.length],n=[5,12,25,40,100][k%5],ret=k%4===0;const d=document.createElement('div');if(ret){d.className='r';d.innerHTML=`<i></i><span>${w}</span><code>retiró ${n} t</code><b>Certificado ✓</b>`;}else d.innerHTML=`<i></i><span>${w}</span><code>compró ${n} CARAT</code><b>✓</b>`;F.prepend(d);while(F.children.length>2)F.lastChild.remove();};
+ draw();ev();ev();if(!reduce)setInterval(()=>{p*=1+(Math.random()-.46)*.003;h.push(p);h.shift();draw();},900),setInterval(ev,2400);
+})();
+// barras del tablero
+const bars=$('#bars');if(bars)bars.innerHTML=Array.from({length:24},(_,i)=>`<i style="height:${30+50*Math.sin(i/4)**2+Math.round((i*37)%17)}%;transition-delay:${i*.03}s"${i===15?' class="gap"':''}></i>`).join('');
+// contador del token de portada
+let n=2880;if(!reduce)setInterval(()=>{n++;$('#tk-n').textContent=n.toLocaleString('en-US');},3000);
+// simulador
+const sv=$('#s-v'),so=$('#s-o'),fmt=x=>Math.round(x).toLocaleString('en-US');
+sv.addEventListener('input',()=>so.textContent=fmt(sv.value)+' t');
+const rows=$$('.sim .row'),res=$('#res');let busy=false;
+const count=(el,to,suf='')=>new Promise(r=>{if(reduce){el.textContent=fmt(to)+suf;return r();}const s=performance.now();const f=t=>{const k=Math.min(1,(t-s)/700);el.textContent=fmt(to*(1-Math.pow(1-k,3)))+suf;k<1?requestAnimationFrame(f):r();};requestAnimationFrame(f);});
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+$('#sim').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;$('#s-go').disabled=true;
+ const t=+sv.value,cls=$('#s-t').value,lect=2880,gaps=7+Math.round(t%5),ok=lect-gaps,ton=Math.floor(t*ok/lect);
+ rows.forEach(r=>{r.classList.remove('on','run');r.querySelector('.v').textContent='—';});res.classList.remove('on');
+ const vals=[[lect,''],[ok,''],[ton,' t'],[ton,' t'],[ton,'']];
+ $('#r1s').textContent=`${gaps} lecturas faltantes marcadas, nunca rellenadas`;$('#r3s').textContent=`Serie DEMO-2026-${cls}-0001 a ${String(ton).padStart(4,'0')}`;$('#r4s').textContent=`Clase CARAT-${cls} · 1 por tonelada`;
+ for(let i=0;i<5;i++){const r=rows[i];r.classList.add('run');await wait(650);await count(r.querySelector('.v'),vals[i][0],vals[i][1]);r.classList.remove('run');r.classList.add('on');await wait(150);}
+ $('#rf').textContent=fmt(ton)+' CARAT';res.classList.add('on');busy=false;$('#s-go').disabled=false;});
+// video
+const vb=$('#vid');vb.querySelector('button').addEventListener('click',()=>{const v=vb.querySelector('video');v.controls=true;v.play();vb.classList.add('play');});
+
+// paralaje de bandas
+const pars=$$('[data-par]');const onP=()=>{if(reduce)return;const vh=innerHeight;pars.forEach(im=>{const b=im.parentElement.getBoundingClientRect();if(b.bottom<0||b.top>vh)return;im.style.transform=`translateY(${((b.top+b.height/2)-vh/2)/vh*-6}%)`;});};addEventListener('scroll',onP,{passive:true});onP();
+// animación del proceso
+(()=>{const st=$('#stage'),box=$('#sbox');const fit=()=>st.style.transform=`scale(${box.clientWidth/1250})`;fit();addEventListener('resize',fit);
+ const B=$('#an-blk'),PK=$('#an-pk');const N=5;const by=i=>96+i*58;
+ B.innerHTML=Array.from({length:N},(_,i)=>`<div class="blk" style="top:${by(i)}px"><span></span><span class="ok">✓</span></div>`+(i<N-1?`<div class="lnk" style="top:${by(i)+44}px"></div>`:'')).join('');
+ const blks=[...B.querySelectorAll('.blk')],lnks=[...B.querySelectorAll('.lnk')];
+ const hx=(i,n)=>{let h='';for(let k=0;k<n;k++){const v=Math.abs(Math.sin((i+1)*12.9898+k*78.233)*43758.5453);h+='0123456789abcdef'[Math.floor((v-Math.floor(v))*16)];}return h;};
+ const SRC=[{v:[4.82,4.91,4.77,4.88,4.80],u:'MWh',lab:'MWh solar',c:'A',sub:'tCO₂ evitada',exp:'solar · nov.'},
+  {v:[6.10,6.24,5.98,6.15,6.07],u:'MWh',lab:'MWh eólica',c:'A',sub:'tCO₂ evitada',exp:'eólico · nov.'},
+  {v:[12.84,12.91,12.77,12.88,12.80],u:'t/h',lab:'t/h CO₂ capturado',c:'U',sub:'tCO₂ en uso',exp:'CCU · nov.'},
+  {v:[1.92,1.95,1.89,1.94,1.91],u:'t/h',lab:'t/h CO₂ del aire',c:'S',sub:'tCO₂ almacenada',exp:'DAC · nov.'}];
+ let si=0,R=[];const srcB=[...$$('#an-src .src')],fps=[0,1,2,3].map(i=>$('#fp'+i));
+ const setSrc=i=>{si=i;const S=SRC[i];R=S.v.map((v,k)=>`${['14:00','14:15','14:30','14:45','15:00'][k]} · ${v.toFixed(2)} ${S.u}`);srcB.forEach((b,k)=>b.classList.toggle('on',k===i));fps.forEach((f,k)=>f.classList.toggle('on',k===i));
+  $('#an-pair').textContent=`CARAT-${S.c} / USD`;$('#an-cc').textContent=`1 CARAT-${S.c}`;$('#an-cc').nextElementSibling.textContent='= 1 '+S.sub.replace('tCO₂','t');$('#an-exp').textContent='Expediente '+S.exp;$('#an-stp').firstChild.textContent='EMITIDO · 1 tCO₂';$('#an-ser').textContent=`MX-2026-${S.c}-018410`;};
+ setSrc(0);srcB.forEach((b,k)=>b.addEventListener('click',()=>{setSrc(k);t=0;}));
+ const LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+ PK.innerHTML=R.map(()=>'<div class="pk"></div>').join('');const pks=[...PK.children];
+ const coin=$('#an-coin'),reg=$('#an-reg'),ver=$('#an-ver'),stp=$('#an-stp'),ord=$('#an-ord'),ot=$('#an-ot'),wb=$('#an-wb'),scr=$('#an-scr');
+ const sb=[...$('#an-st').children];const T=20,PH=[0,6.5,10,13,15.5,20];
+ const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),eo=x=>1-Math.pow(1-cl(x),3);
+ let t=0,last=performance.now(),run=!reduce,vis=true;
+ new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(box);
+ const draw=t=>{
+  // paquetes
+  pks.forEach((p,i)=>{const t0=.4+i*1.1,k=t-t0;if(k<0||t>PH[2]){p.style.opacity=0;return;}
+   let x,y,enc=false;const sy=150,ty=by(i)+12;
+   if(k<.7){const e=eo(k/.7);x=200+(255-200)*e;y=sy;}
+   else if(k<1.5){const e=eo((k-.7)/.8);x=255+(352-255)*e;y=sy+(ty-sy)*e;enc=true;}
+   else{p.style.opacity=0;return;}
+   p.className='pk'+(enc?' enc':'');p.innerHTML=enc?LK+hx(i+9,12):R[i];p.style.opacity=1;p.style.transform=`translate(${x}px,${y}px)`;});
+  blks.forEach((b,i)=>{const f=t>=.4+i*1.1+1.5;b.classList.toggle('full',f);b.firstChild.textContent=f?hx(i,10)+'…':'';});
+  scr.innerHTML=SRC[si].v[t<6?Math.min(4,Math.floor(cl((t-.4)/1.1,0,4))):4].toFixed(2)+`<small>${SRC[si].lab}</small>`;
+  // oracle
+  blks.forEach((b,i)=>b.classList.toggle('chk',t>6.5+i*.35));lnks.forEach((l,i)=>l.classList.toggle('on',t>6.7+i*.35));
+  // registro
+  reg.classList.toggle('on',t>8.8);ver.style.opacity=t>9.4?1:0;stp.classList.toggle('on',t>10.4);
+  // moneda
+  let cx,cy,co=0,cs=1;if(t>12&&t<13){const e=eo((t-12)/1);cx=790;cy=200;co=e;cs=.3+.7*e;}
+  else if(t>=13&&t<15.6){const e=eo((t-13)/2.2);cx=790+(925-790)*e;cy=200+(170-200)*e;co=1;cs=1-.25*e;}
+  else if(t>=15.6&&t<16.4){cx=925;cy=170;co=1-cl((t-15.6)/.6);cs=.75;}
+  coin.style.opacity=co;if(co>0)coin.style.transform=`translate(${cx}px,${cy}px) scale(${cs}) rotate(${Math.sin((t-12)*3)*6}deg)`;
+  // mercado
+  ord.style.opacity=t>15.6?1:0;const sold=t>17;ord.classList.toggle('sold',sold);ot.textContent=sold?'✓ Vendido · 1 CARAT a 38.42 USDC':'Orden de compra · 1 CARAT';wb.textContent=(sold?5:4)+' CARAT';
+  // pasos
+  const ph=PH.findIndex((v,i)=>t>=v&&t<PH[i+1]);sb.forEach((b,i)=>{b.classList.toggle('on',i===ph);b.style.setProperty('--p',i<ph?'100%':i===ph?((t-PH[i])/(PH[i+1]-PH[i])*100)+'%':'0%');});};
+ const loop=now=>{const dt=(now-last)/1000;last=now;if(run&&vis){const nt=t+dt;if(nt>=T)setSrc((si+1)%4);t=nt%T;draw(t);}requestAnimationFrame(loop);};
+ draw(reduce?18:0);requestAnimationFrame(loop);
+ $('#an-pp').addEventListener('click',e=>{run=!run;e.target.textContent=run?'Pausar':'Reproducir';});
+ sb.forEach((b,i)=>b.addEventListener('click',()=>{t=PH[i]+.01;if(i>0)draw(PH[i]-0.01);draw(t);}));
+})();
+// plataforma de trading (demo)
+(()=>{const fmt=(x,d=2)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+ const base={S:38.42,U:24.10,A:9.85,N:15.30};let m='S',price=base.S,hist=[];
+ const seed=()=>{hist=[];let p=price*.94;for(let i=0;i<80;i++){p+=(Math.sin(i/6)*.6+Math.cos(i/3.3)*.4)*price*.004+price*.0008;hist.push(p);}hist[hist.length-1]=price;};seed();
+ const ch=()=>{const mn=Math.min(...hist)*.995,mx=Math.max(...hist)*1.005;const pts=hist.map((v,i)=>[i/(hist.length-1)*600,220-(v-mn)/(mx-mn)*200]);const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');$('#tr-l').setAttribute('d',d);$('#tr-a').setAttribute('d',d+'L600 220L0 220Z');};
+ const ob=()=>{let h='';for(let i=5;i>=1;i--){const q=Math.round(40+Math.abs(Math.sin(i*7+Date.now()/3e3))*200);h+=`<div class="a"><i style="width:${q/3}%"></i><span>${fmt(price*(1+i*.0025))}</span><span>${q}</span></div>`;}
+  h+=`<div class="mid">${fmt(price)}</div>`;for(let i=1;i<=5;i++){const q=Math.round(40+Math.abs(Math.cos(i*5+Date.now()/3e3))*200);h+=`<div class="b"><i style="width:${q/3}%"></i><span>${fmt(price*(1-i*.0025))}</span><span>${q}</span></div>`;}$('#tr-ob').innerHTML=h;};
+ const tape=()=>{$('#tr-tape').innerHTML=Array.from({length:8},(_,i)=>{const s=i%3?'compra':'venta';return `<span>${s} <b>${Math.round(5+Math.abs(Math.sin(i+Date.now()/5e3))*90)} CARAT-${m}</b> @ ${fmt(price*(1+(Math.sin(i)*.002)))}</span>`;}).join('');};
+ const upd=()=>{$('#tr-p').textContent=fmt(price);$('#tr-pair').textContent=`CARAT-${m} / USDC`;ch();ob();tot();};
+ setInterval(()=>{if(reduce)return;price*=1+(Math.random()-.48)*.002;hist.push(price);hist.shift();upd();tape();},1800);
+ $$('#tr-mk button').forEach(b=>b.addEventListener('click',()=>{$$('#tr-mk button').forEach(x=>x.classList.toggle('on',x===b));m=b.dataset.m;price=base[m];seed();upd();tape();$('#tr-bc').previousElementSibling.textContent='CARAT-'+m;if(conn)bal();}));
+ let conn=false,usdc=25000,car={S:0,U:0,A:0,N:0},ret=0,k='buy';
+ const q=$('#tr-q'),go=$('#tr-go'),msg=$('#tr-msg');
+ const tot=()=>{const n=Math.max(0,+q.value||0);$('#tr-t').textContent=k==='ret'?`${n} tCO₂ a retirar`:fmt(n*price)+' USDC';$('#tr-tl').textContent=k==='ret'?'Certificado':'Total';};
+ const bal=()=>{$('#tr-bu').textContent=fmt(usdc)+' USDC';$('#tr-bc').textContent=car[m]+' CARAT';$('#tr-br').textContent=ret+' tCO₂';};
+ const lbl=()=>{go.className='go'+(k==='sell'?' sell':k==='ret'?' ret':'');go.textContent=!conn?'Conectar wallet para operar':k==='buy'?'Comprar CARAT-'+m:k==='sell'?'Vender CARAT-'+m:'Retirar y emitir certificado';};
+ $$('#tr-tabs button').forEach(b=>b.addEventListener('click',()=>{$$('#tr-tabs button').forEach(x=>x.classList.toggle('on',x===b));k=b.dataset.k;lbl();tot();msg.textContent='';}));
+ q.addEventListener('input',tot);
+ const wm=$('#wm'),open=()=>{wm.classList.add('on');wm.querySelector('.w').focus();},close=()=>wm.classList.remove('on');
+ $('#wm-x').addEventListener('click',close);wm.addEventListener('click',e=>{if(e.target===wm)close();});addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+ $('#tr-w').addEventListener('click',()=>{if(conn){conn=false;$('#tr-w').classList.remove('on');$('#tr-w span').textContent='Conectar wallet';['#tr-bu','#tr-bc','#tr-br'].forEach(s=>$(s).textContent='—');lbl();msg.textContent='';return;}open();});
+ $$('#wm .w').forEach(b=>b.addEventListener('click',()=>{b.classList.add('wait');b.querySelector('small').textContent='Conectando…';setTimeout(()=>{b.classList.remove('wait');close();conn=true;const w=$('#tr-w');w.classList.add('on');w.querySelector('span').textContent=(b.dataset.w==='Custodia Carbonado'?'Cuenta empresarial':'0x7a3f…9e1')+' · KYC ✓';bal();lbl();msg.style.color='#7ee2a0';msg.textContent='Conectado con '+b.dataset.w+' (demo).';b.querySelector('small').textContent='Listo';},900);}));
+ go.addEventListener('click',()=>{if(!conn){open();return;}const n=Math.floor(+q.value||0);if(n<1){msg.style.color='#ff9a9a';msg.textContent='Escribe una cantidad mayor a 0.';return;}
+  if(k==='buy'){const c=n*price;if(c>usdc){msg.style.color='#ff9a9a';msg.textContent='Saldo USDC insuficiente.';return;}usdc-=c;car[m]+=n;msg.style.color='#7ee2a0';msg.textContent=`✓ Compraste ${n} CARAT-${m}. Tokens enviados a tu wallet.`;}
+  else if(k==='sell'){if(n>car[m]){msg.style.color='#ff9a9a';msg.textContent='No tienes suficientes CARAT.';return;}car[m]-=n;usdc+=n*price;msg.style.color='#7ee2a0';msg.textContent=`✓ Vendiste ${n} CARAT-${m}.`;}
+  else{if(n>car[m]){msg.style.color='#ff9a9a';msg.textContent='Primero compra los CARAT que quieres retirar.';return;}car[m]-=n;ret+=n;msg.style.color='#a8f0ff';msg.textContent=`✓ ${n} tCO₂ retiradas en registro. Certificado RET-2026-${String(1000+ret).slice(-4)} a tu nombre.`;}
+  bal();});
+ upd();tape();
+})();
+// botones de audiencia preseleccionan el formulario
+$$('[data-t]').forEach(a=>a.addEventListener('click',()=>{$('#f-t').value=a.dataset.t;}));
+$('#form').addEventListener('submit',e=>{e.preventDefault();const o=$('#f-o');o.hidden=false;o.textContent=`Listo: ${$('#f-n').value.trim()} (${$('#f-e').value.trim()}), ${$('#f-m').value.trim()}; interés: ${$('#f-t').selectedOptions[0].text}.`;});
+})();
+</script>
+</body>
+</html>
